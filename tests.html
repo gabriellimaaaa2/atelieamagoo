@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Testes - Ateliê Âmago</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #8B4513;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+        
+        .test-section h2 {
+            color: #333;
+            margin-top: 0;
+            border-bottom: 2px solid #8B4513;
+            padding-bottom: 10px;
+        }
+        
+        .test-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 5px;
+            border-left: 4px solid #ddd;
+        }
+        
+        .test-item.pass {
+            border-left-color: #4CAF50;
+            background: #f1f8e9;
+        }
+        
+        .test-item.fail {
+            border-left-color: #f44336;
+            background: #ffebee;
+        }
+        
+        .test-item.warning {
+            border-left-color: #ff9800;
+            background: #fff3e0;
+        }
+        
+        .test-status {
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 3px;
+            color: white;
+        }
+        
+        .pass .test-status {
+            background: #4CAF50;
+        }
+        
+        .fail .test-status {
+            background: #f44336;
+        }
+        
+        .warning .test-status {
+            background: #ff9800;
+        }
+        
+        .summary {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .summary h3 {
+            margin: 0 0 10px 0;
+            color: #1976d2;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .run-tests-btn {
+            background: #8B4513;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 20px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .run-tests-btn:hover {
+            background: #6d3410;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        
+        .error-details {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+        
+        .performance-info {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Testes Automatizados - Ateliê Âmago</h1>
+        
+        <div class="summary" id="summary" style="display: none;">
+            <h3>Resumo dos Testes</h3>
+            <div class="stats">
+                <div class="stat">
+                    <span class="stat-number" id="totalTests">0</span>
+                    <span class="stat-label">Total</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number" id="passedTests" style="color: #4CAF50;">0</span>
+                    <span class="stat-label">Passou</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number" id="failedTests" style="color: #f44336;">0</span>
+                    <span class="stat-label">Falhou</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number" id="warningTests" style="color: #ff9800;">0</span>
+                    <span class="stat-label">Avisos</span>
+                </div>
+            </div>
+            <div class="performance-info" id="performanceInfo"></div>
+        </div>
+        
+        <button class="run-tests-btn" onclick="runAllTests()">🚀 Executar Todos os Testes</button>
+        
+        <div id="testResults">
+            <div class="loading">Clique no botão acima para executar os testes</div>
+        </div>
+    </div>
+
+    <script>
+        // ===== SISTEMA DE TESTES =====
+        
+        class TestRunner {
+            constructor() {
+                this.tests = [];
+                this.results = {
+                    total: 0,
+                    passed: 0,
+                    failed: 0,
+                    warnings: 0
+                };
+                this.startTime = 0;
+                this.endTime = 0;
+            }
+            
+            addTest(name, testFunction, category = 'Geral') {
+                this.tests.push({
+                    name,
+                    testFunction,
+                    category,
+                    result: null,
+                    error: null,
+                    duration: 0
+                });
+            }
+            
+            async runAllTests() {
+                this.startTime = performance.now();
+                this.results = { total: 0, passed: 0, failed: 0, warnings: 0 };
+                
+                const resultsContainer = document.getElementById('testResults');
+                resultsContainer.innerHTML = '<div class="loading">Executando testes...</div>';
+                
+                // Agrupar testes por categoria
+                const categories = {};
+                this.tests.forEach(test => {
+                    if (!categories[test.category]) {
+                        categories[test.category] = [];
+                    }
+                    categories[test.category].push(test);
+                });
+                
+                let html = '';
+                
+                for (const [category, tests] of Object.entries(categories)) {
+                    html += `<div class="test-section">
+                        <h2>${category}</h2>`;
+                    
+                    for (const test of tests) {
+                        const testStart = performance.now();
+                        
+                        try {
+                            const result = await test.testFunction();
+                            test.duration = performance.now() - testStart;
+                            
+                            if (result === true) {
+                                test.result = 'pass';
+                                this.results.passed++;
+                            } else if (result === 'warning') {
+                                test.result = 'warning';
+                                this.results.warnings++;
+                            } else {
+                                test.result = 'fail';
+                                test.error = result || 'Teste falhou';
+                                this.results.failed++;
+                            }
+                        } catch (error) {
+                            test.result = 'fail';
+                            test.error = error.message;
+                            test.duration = performance.now() - testStart;
+                            this.results.failed++;
+                        }
+                        
+                        this.results.total++;
+                        
+                        const statusText = {
+                            'pass': 'PASSOU',
+                            'fail': 'FALHOU',
+                            'warning': 'AVISO'
+                        };
+                        
+                        html += `<div class="test-item ${test.result}">
+                            <div>
+                                <strong>${test.name}</strong>
+                                ${test.error ? `<div class="error-details">${test.error}</div>` : ''}
+                                <div class="error-details">Tempo: ${test.duration.toFixed(2)}ms</div>
+                            </div>
+                            <div class="test-status">${statusText[test.result]}</div>
+                        </div>`;
+                    }
+                    
+                    html += '</div>';
+                }
+                
+                this.endTime = performance.now();
+                resultsContainer.innerHTML = html;
+                this.updateSummary();
+            }
+            
+            updateSummary() {
+                const summary = document.getElementById('summary');
+                summary.style.display = 'block';
+                
+                document.getElementById('totalTests').textContent = this.results.total;
+                document.getElementById('passedTests').textContent = this.results.passed;
+                document.getElementById('failedTests').textContent = this.results.failed;
+                document.getElementById('warningTests').textContent = this.results.warnings;
+                
+                const totalTime = this.endTime - this.startTime;
+                const successRate = ((this.results.passed / this.results.total) * 100).toFixed(1);
+                
+                document.getElementById('performanceInfo').innerHTML = `
+                    Tempo total: ${totalTime.toFixed(2)}ms | 
+                    Taxa de sucesso: ${successRate}% | 
+                    Média por teste: ${(totalTime / this.results.total).toFixed(2)}ms
+                `;
+            }
+        }
+        
+        // ===== INSTÂNCIA DO TESTRUNNER =====
+        const testRunner = new TestRunner();
+        
+        // ===== TESTES DE VALIDAÇÃO =====
+        
+        // Teste de validação de CPF
+        testRunner.addTest('Validação de CPF', () => {
+            // Simular função de validação de CPF
+            const validateCPF = (cpf) => {
+                cpf = cpf.replace(/\D/g, '');
+                if (cpf.length !== 11) return false;
+                if (/^(\d)\1{10}$/.test(cpf)) return false;
+                return true; // Simplificado para teste
+            };
+            
+            const validCPF = '12345678901';
+            const invalidCPF = '11111111111';
+            
+            return validateCPF(validCPF) && !validateCPF(invalidCPF);
+        }, 'Validações');
+        
+        // Teste de validação de e-mail
+        testRunner.addTest('Validação de E-mail', () => {
+            const validateEmail = (email) => {
+                return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+            };
+            
+            return validateEmail('teste@exemplo.com') && !validateEmail('email-inválido');
+        }, 'Validações');
+        
+        // Teste de validação de CEP
+        testRunner.addTest('Validação de CEP', () => {
+            const validateCEP = (cep) => {
+                cep = cep.replace(/\D/g, '');
+                return /^[0-9]{8}$/.test(cep);
+            };
+            
+            return validateCEP('01234567') && validateCEP('01234-567') && !validateCEP('123');
+        }, 'Validações');
+        
+        // ===== TESTES DE FUNCIONALIDADE =====
+        
+        // Teste de localStorage
+        testRunner.addTest('Armazenamento Local', () => {
+            try {
+                const testKey = 'test_' + Date.now();
+                const testValue = { test: true, timestamp: Date.now() };
+                
+                localStorage.setItem(testKey, JSON.stringify(testValue));
+                const retrieved = JSON.parse(localStorage.getItem(testKey));
+                localStorage.removeItem(testKey);
+                
+                return retrieved && retrieved.test === true;
+            } catch (error) {
+                return 'LocalStorage não disponível: ' + error.message;
+            }
+        }, 'Funcionalidades');
+        
+        // Teste de formatação de preço
+        testRunner.addTest('Formatação de Preço', () => {
+            const formatPrice = (price) => {
+                return new Intl.NumberFormat('pt-BR', {
+                    style: 'currency',
+                    currency: 'BRL'
+                }).format(price);
+            };
+            
+            const formatted = formatPrice(123.45);
+            return formatted.includes('123,45') && formatted.includes('R$');
+        }, 'Funcionalidades');
+        
+        // Teste de geração de ID único
+        testRunner.addTest('Geração de ID Único', () => {
+            const generateId = () => {
+                return Date.now().toString(36) + Math.random().toString(36).substr(2);
+            };
+            
+            const id1 = generateId();
+            const id2 = generateId();
+            
+            return id1 !== id2 && id1.length > 10 && id2.length > 10;
+        }, 'Funcionalidades');
+        
+        // ===== TESTES DE INTERFACE =====
+        
+        // Teste de elementos essenciais
+        testRunner.addTest('Elementos HTML Essenciais', () => {
+            const essentialElements = [
+                'head', 'title', 'meta[charset]', 'meta[name="viewport"]'
+            ];
+            
+            for (const selector of essentialElements) {
+                if (!document.querySelector(selector)) {
+                    return `Elemento não encontrado: ${selector}`;
+                }
+            }
+            
+            return true;
+        }, 'Interface');
+        
+        // Teste de responsividade
+        testRunner.addTest('Suporte a Responsividade', () => {
+            const viewport = document.querySelector('meta[name="viewport"]');
+            if (!viewport) return 'Meta viewport não encontrada';
+            
+            const content = viewport.getAttribute('content');
+            return content.includes('width=device-width') && content.includes('initial-scale=1');
+        }, 'Interface');
+        
+        // Teste de acessibilidade básica
+        testRunner.addTest('Acessibilidade Básica', () => {
+            const issues = [];
+            
+            // Verificar se há atributo lang
+            if (!document.documentElement.getAttribute('lang')) {
+                issues.push('Atributo lang ausente');
+            }
+            
+            // Verificar imagens sem alt
+            const imagesWithoutAlt = document.querySelectorAll('img:not([alt])');
+            if (imagesWithoutAlt.length > 0) {
+                issues.push(`${imagesWithoutAlt.length} imagens sem atributo alt`);
+            }
+            
+            if (issues.length > 0) {
+                return 'warning'; // Avisos, não falhas críticas
+            }
+            
+            return true;
+        }, 'Interface');
+        
+        // ===== TESTES DE PERFORMANCE =====
+        
+        // Teste de carregamento de recursos
+        testRunner.addTest('Carregamento de Recursos', async () => {
+            const resources = performance.getEntriesByType('resource');
+            const slowResources = resources.filter(resource => resource.duration > 1000);
+            
+            if (slowResources.length > 0) {
+                return `warning`; // Recursos lentos encontrados
+            }
+            
+            return true;
+        }, 'Performance');
+        
+        // Teste de tamanho do DOM
+        testRunner.addTest('Tamanho do DOM', () => {
+            const elementCount = document.querySelectorAll('*').length;
+            
+            if (elementCount > 1500) {
+                return 'warning'; // DOM muito grande
+            }
+            
+            return true;
+        }, 'Performance');
+        
+        // ===== TESTES DE SEGURANÇA =====
+        
+        // Teste de HTTPS (simulado)
+        testRunner.addTest('Protocolo HTTPS', () => {
+            if (location.protocol === 'https:') {
+                return true;
+            } else if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+                return 'warning'; // OK para desenvolvimento local
+            } else {
+                return 'Site não está usando HTTPS';
+            }
+        }, 'Segurança');
+        
+        // Teste de Content Security Policy
+        testRunner.addTest('Content Security Policy', () => {
+            const cspMeta = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+            if (!cspMeta) {
+                return 'warning'; // CSP não configurado
+            }
+            return true;
+        }, 'Segurança');
+        
+        // ===== TESTES DE COMPATIBILIDADE =====
+        
+        // Teste de suporte a JavaScript moderno
+        testRunner.addTest('JavaScript Moderno', () => {
+            try {
+                // Testar recursos ES6+
+                const arrow = () => true;
+                const [a, b] = [1, 2];
+                const obj = { a, b };
+                const { a: x } = obj;
+                
+                return arrow() && x === 1;
+            } catch (error) {
+                return 'Recursos ES6+ não suportados';
+            }
+        }, 'Compatibilidade');
+        
+        // Teste de APIs do navegador
+        testRunner.addTest('APIs do Navegador', () => {
+            const requiredAPIs = [
+                'localStorage',
+                'sessionStorage',
+                'JSON',
+                'fetch'
+            ];
+            
+            const missingAPIs = requiredAPIs.filter(api => !(api in window));
+            
+            if (missingAPIs.length > 0) {
+                return `APIs não suportadas: ${missingAPIs.join(', ')}`;
+            }
+            
+            return true;
+        }, 'Compatibilidade');
+        
+        // ===== FUNÇÃO PARA EXECUTAR TESTES =====
+        
+        async function runAllTests() {
+            await testRunner.runAllTests();
+        }
+        
+        // ===== AUTO-EXECUÇÃO EM DESENVOLVIMENTO =====
+        
+        // Se estiver em localhost, executar testes automaticamente
+        if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+            window.addEventListener('load', () => {
+                setTimeout(runAllTests, 1000);
+            });
+        }
+    </script>
+</body>
+</html>

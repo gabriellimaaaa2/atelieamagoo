@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Administrativo - Ateliê Âmago</title>
+    <meta name="description" content="Painel administrativo para gerenciar produtos, categorias, pedidos e configurações da loja Ateliê Âmago.">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="../assets/img/favicon.ico">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+    <link rel="stylesheet" href="admin.css">
+    
+    <!-- Font Awesome para ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Dancing+Script:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js para gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="admin-body">
+    <!-- Loading Screen -->
+    <div id="adminLoading" class="admin-loading">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <h2>Ateliê Âmago</h2>
+            <p>Carregando painel administrativo...</p>
+        </div>
+    </div>
+
+    <!-- Admin Container -->
+    <div class="admin-container" id="adminContainer" style="display: none;">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="sidebar-header">
+                <div class="admin-logo">
+                    <h1 class="admin-logo-text">Ateliê Âmago</h1>
+                    <p class="admin-logo-subtitle">Painel Administrativo</p>
+                </div>
+                <button class="sidebar-toggle" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#dashboard" class="nav-link active" data-section="dashboard">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#produtos" class="nav-link" data-section="produtos">
+                            <i class="fas fa-box"></i>
+                            <span>Produtos</span>
+                            <span class="nav-badge" id="lowStockBadge">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#categorias" class="nav-link" data-section="categorias">
+                            <i class="fas fa-tags"></i>
+                            <span>Categorias</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#pedidos" class="nav-link" data-section="pedidos">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span>Pedidos</span>
+                            <span class="nav-badge" id="newOrdersBadge">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#promocoes" class="nav-link" data-section="promocoes">
+                            <i class="fas fa-percentage"></i>
+                            <span>Promoções</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#design" class="nav-link" data-section="design">
+                            <i class="fas fa-palette"></i>
+                            <span>Cores e Design</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#textos" class="nav-link" data-section="textos">
+                            <i class="fas fa-edit"></i>
+                            <span>Textos do Site</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#configuracoes" class="nav-link" data-section="configuracoes">
+                            <i class="fas fa-cog"></i>
+                            <span>Configurações</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <a href="../index.html" class="btn btn-outline btn-full" target="_blank">
+                    <i class="fas fa-external-link-alt"></i>
+                    Ir para o Site
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <!-- Header -->
+            <header class="admin-header">
+                <div class="header-left">
+                    <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="page-title" id="pageTitle">Dashboard</h1>
+                </div>
+                
+                <div class="header-right">
+                    <div class="header-stats">
+                        <div class="stat-item">
+                            <i class="fas fa-eye"></i>
+                            <span>Visitantes Hoje: <strong id="visitorsToday">0</strong></span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span>Vendas Hoje: <strong id="salesToday">0</strong></span>
+                        </div>
+                    </div>
+                    
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="AdminManager.quickAddProduct()">
+                            <i class="fas fa-plus"></i>
+                            Novo Produto
+                        </button>
+                        <button class="notification-btn" id="notificationBtn">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-count">0</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="admin-content" id="adminContent">
+                <!-- Dashboard Section -->
+                <section id="dashboard-section" class="content-section active">
+                    <div class="dashboard-grid">
+                        <!-- Stats Cards -->
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-box"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <h3 id="totalProducts">0</h3>
+                                    <p>Total de Produtos</p>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <h3 id="totalOrders">0</h3>
+                                    <p>Total de Pedidos</p>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-dollar-sign"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <h3 id="totalRevenue">R$ 0</h3>
+                                    <p>Receita Total</p>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <h3 id="lowStockProducts">0</h3>
+                                    <p>Estoque Baixo</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Charts -->
+                        <div class="charts-grid">
+                            <div class="chart-card">
+                                <h3>Vendas dos Últimos 7 Dias</h3>
+                                <canvas id="salesChart"></canvas>
+                            </div>
+                            
+                            <div class="chart-card">
+                                <h3>Produtos por Categoria</h3>
+                                <canvas id="categoryChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <!-- Recent Activity -->
+                        <div class="activity-card">
+                            <h3>Atividade Recente</h3>
+                            <div class="activity-list" id="recentActivity">
+                                <!-- Atividades serão carregadas dinamicamente -->
+                            </div>
+                        </div>
+                        
+                        <!-- Quick Actions -->
+                        <div class="quick-actions-card">
+                            <h3>Ações Rápidas</h3>
+                            <div class="quick-actions">
+                                <button class="quick-action-btn" onclick="AdminManager.quickAddProduct()">
+                                    <i class="fas fa-plus"></i>
+                                    <span>Novo Produto</span>
+                                </button>
+                                <button class="quick-action-btn" onclick="AdminManager.quickAddCategory()">
+                                    <i class="fas fa-tag"></i>
+                                    <span>Nova Categoria</span>
+                                </button>
+                                <button class="quick-action-btn" onclick="AdminManager.quickPromotion()">
+                                    <i class="fas fa-percentage"></i>
+                                    <span>Nova Promoção</span>
+                                </button>
+                                <button class="quick-action-btn" onclick="AdminManager.exportData()">
+                                    <i class="fas fa-download"></i>
+                                    <span>Exportar Dados</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Produtos Section -->
+                <section id="produtos-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Gerenciar Produtos</h2>
+                        <div class="section-actions">
+                            <button class="btn btn-outline" onclick="ProductAdmin.exportProducts()">
+                                <i class="fas fa-download"></i> Exportar
+                            </button>
+                            <button class="btn btn-primary" onclick="ProductAdmin.showAddProductModal()">
+                                <i class="fas fa-plus"></i> Adicionar Produto
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="products-filters">
+                        <div class="filter-group">
+                            <input type="text" id="productSearch" placeholder="Buscar produtos..." class="search-input">
+                            <select id="categoryFilter" class="filter-select">
+                                <option value="">Todas as categorias</option>
+                            </select>
+                            <select id="stockFilter" class="filter-select">
+                                <option value="">Todos os estoques</option>
+                                <option value="low">Estoque baixo (≤4)</option>
+                                <option value="out">Sem estoque</option>
+                                <option value="normal">Estoque normal</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="products-table-container">
+                        <table class="admin-table" id="productsTable">
+                            <thead>
+                                <tr>
+                                    <th>Produto</th>
+                                    <th>Categoria</th>
+                                    <th>Preço</th>
+                                    <th>Estoque</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTableBody">
+                                <!-- Produtos serão carregados dinamicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="table-pagination" id="productsPagination">
+                        <!-- Paginação será carregada dinamicamente -->
+                    </div>
+                </section>
+
+                <!-- Categorias Section -->
+                <section id="categorias-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Gerenciar Categorias</h2>
+                        <button class="btn btn-primary" onclick="CategoryAdmin.showAddCategoryModal()">
+                            <i class="fas fa-plus"></i> Adicionar Categoria
+                        </button>
+                    </div>
+                    
+                    <div class="categories-grid" id="categoriesGrid">
+                        <!-- Categorias serão carregadas dinamicamente -->
+                    </div>
+                </section>
+
+                <!-- Pedidos Section -->
+                <section id="pedidos-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Gerenciar Pedidos</h2>
+                        <div class="section-actions">
+                            <select id="orderStatusFilter" class="filter-select">
+                                <option value="">Todos os status</option>
+                                <option value="pending">Pendente</option>
+                                <option value="paid">Pago</option>
+                                <option value="shipped">Enviado</option>
+                                <option value="delivered">Entregue</option>
+                                <option value="cancelled">Cancelado</option>
+                            </select>
+                            <button class="btn btn-outline" onclick="OrderAdmin.exportOrders()">
+                                <i class="fas fa-download"></i> Exportar
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="orders-table-container">
+                        <table class="admin-table" id="ordersTable">
+                            <thead>
+                                <tr>
+                                    <th>Pedido</th>
+                                    <th>Cliente</th>
+                                    <th>Data</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTableBody">
+                                <!-- Pedidos serão carregados dinamicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Promoções Section -->
+                <section id="promocoes-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Gerenciar Promoções</h2>
+                        <button class="btn btn-primary" onclick="PromotionAdmin.showAddPromotionModal()">
+                            <i class="fas fa-plus"></i> Nova Promoção
+                        </button>
+                    </div>
+                    
+                    <div class="promotions-grid" id="promotionsGrid">
+                        <!-- Promoções serão carregadas dinamicamente -->
+                    </div>
+                </section>
+
+                <!-- Design Section -->
+                <section id="design-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Cores e Design</h2>
+                        <button class="btn btn-outline" onclick="DesignAdmin.resetToDefault()">
+                            <i class="fas fa-undo"></i> Restaurar Padrão
+                        </button>
+                    </div>
+                    
+                    <div class="design-grid">
+                        <div class="design-card">
+                            <h3>Cores Principais</h3>
+                            <div class="color-controls">
+                                <div class="color-control">
+                                    <label for="primaryColor">Cor Primária (Morena)</label>
+                                    <div class="color-input-group">
+                                        <input type="color" id="primaryColor" value="#8B4513">
+                                        <input type="text" id="primaryColorText" value="#8B4513">
+                                    </div>
+                                    <small>Cor principal da marca (botões, títulos, etc.)</small>
+                                </div>
+                                
+                                <div class="color-control">
+                                    <label for="secondaryColor">Cor Secundária (Creme)</label>
+                                    <div class="color-input-group">
+                                        <input type="color" id="secondaryColor" value="#F5F5DC">
+                                        <input type="text" id="secondaryColorText" value="#F5F5DC">
+                                    </div>
+                                    <small>Cor de fundo e elementos secundários</small>
+                                </div>
+                                
+                                <div class="color-control">
+                                    <label for="accentColor">Cor de Destaque</label>
+                                    <div class="color-input-group">
+                                        <input type="color" id="accentColor" value="#D2691E">
+                                        <input type="text" id="accentColorText" value="#D2691E">
+                                    </div>
+                                    <small>Cor para destaques e promoções</small>
+                                </div>
+                            </div>
+                            
+                            <div class="design-actions">
+                                <button class="btn btn-primary" onclick="DesignAdmin.applyColors()">
+                                    <i class="fas fa-paint-brush"></i> Aplicar Cores
+                                </button>
+                                <button class="btn btn-outline" onclick="DesignAdmin.previewColors()">
+                                    <i class="fas fa-eye"></i> Visualizar
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="design-card">
+                            <h3>Preview das Cores</h3>
+                            <div class="color-preview" id="colorPreview">
+                                <div class="preview-header">
+                                    <h4>Ateliê Âmago</h4>
+                                    <p>Artesanato com alma</p>
+                                </div>
+                                <div class="preview-button">
+                                    <button class="preview-btn-primary">Botão Primário</button>
+                                </div>
+                                <div class="preview-card">
+                                    <h5>Card de Produto</h5>
+                                    <p>Descrição do produto artesanal</p>
+                                    <span class="preview-price">R$ 89,90</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Textos Section -->
+                <section id="textos-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Textos do Site</h2>
+                        <button class="btn btn-outline" onclick="TextAdmin.resetToDefault()">
+                            <i class="fas fa-undo"></i> Restaurar Padrão
+                        </button>
+                    </div>
+                    
+                    <div class="texts-grid">
+                        <div class="text-card">
+                            <h3>Informações da Loja</h3>
+                            <form id="storeInfoForm">
+                                <div class="form-group">
+                                    <label for="siteName">Nome da Loja</label>
+                                    <input type="text" id="siteName" name="siteName" value="Ateliê Âmago">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="siteDescription">Descrição da Loja</label>
+                                    <input type="text" id="siteDescription" name="siteDescription" value="Artesanato com alma">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="heroTitle">Título Principal</label>
+                                    <input type="text" id="heroTitle" name="heroTitle" value="Artesanato Único">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="heroSubtitle">Subtítulo Principal</label>
+                                    <input type="text" id="heroSubtitle" name="heroSubtitle" value="Feito à Mão com Amor">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="heroDescription">Descrição Principal</label>
+                                    <textarea id="heroDescription" name="heroDescription" rows="3">Descubra peças exclusivas que contam histórias. Cada produto é cuidadosamente criado à mão, trazendo a essência praiana e a autenticidade do artesanato brasileiro.</textarea>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <div class="text-card">
+                            <h3>Informações de Contato</h3>
+                            <form id="contactInfoForm">
+                                <div class="form-group">
+                                    <label for="contactPhone">Telefone</label>
+                                    <input type="tel" id="contactPhone" name="contactPhone" value="(11) 99999-9999">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="contactEmail">E-mail</label>
+                                    <input type="email" id="contactEmail" name="contactEmail" value="contato@atelieamago.com.br">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="contactAddress">Endereço</label>
+                                    <input type="text" id="contactAddress" name="contactAddress" value="São Paulo, SP - Brasil">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="contactInstagram">Instagram</label>
+                                    <input type="text" id="contactInstagram" name="contactInstagram" value="@atelieamago">
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <div class="text-actions">
+                        <button class="btn btn-primary" onclick="TextAdmin.saveTexts()">
+                            <i class="fas fa-save"></i> Salvar Alterações
+                        </button>
+                        <button class="btn btn-outline" onclick="TextAdmin.previewTexts()">
+                            <i class="fas fa-eye"></i> Visualizar no Site
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Configurações Section -->
+                <section id="configuracoes-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Configurações Gerais</h2>
+                    </div>
+                    
+                    <div class="settings-grid">
+                        <div class="setting-card">
+                            <h3>Backup e Dados</h3>
+                            <div class="setting-actions">
+                                <button class="btn btn-outline" onclick="SettingsAdmin.exportAllData()">
+                                    <i class="fas fa-download"></i> Exportar Todos os Dados
+                                </button>
+                                <button class="btn btn-outline" onclick="SettingsAdmin.importData()">
+                                    <i class="fas fa-upload"></i> Importar Dados
+                                </button>
+                                <button class="btn btn-warning" onclick="SettingsAdmin.clearAllData()">
+                                    <i class="fas fa-trash"></i> Limpar Todos os Dados
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-card">
+                            <h3>Manutenção</h3>
+                            <div class="setting-actions">
+                                <button class="btn btn-outline" onclick="SettingsAdmin.optimizeDatabase()">
+                                    <i class="fas fa-database"></i> Otimizar Banco de Dados
+                                </button>
+                                <button class="btn btn-outline" onclick="SettingsAdmin.clearCache()">
+                                    <i class="fas fa-broom"></i> Limpar Cache
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modais -->
+    <div id="adminModals">
+        <!-- Modais serão criados dinamicamente -->
+    </div>
+
+    <!-- Overlay -->
+    <div class="admin-overlay" id="adminOverlay"></div>
+
+    <!-- Scripts -->
+    <script src="../script.js"></script>
+    <script src="../assets/js/products.js"></script>
+    <script src="../assets/js/cart.js"></script>
+    <script src="../assets/js/utils.js"></script>
+    <script src="admin.js"></script>
+    <script src="product-admin.js"></script>
+    <script src="category-admin.js"></script>
+    <script src="order-admin.js"></script>
+    <script src="promotion-admin.js"></script>
+    <script src="design-admin.js"></script>
+    <script src="text-admin.js"></script>
+    <script src="settings-admin.js"></script>
+</body>
+</html>
